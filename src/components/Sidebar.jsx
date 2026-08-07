@@ -6,12 +6,14 @@ import {
   RefreshCw,
   Hotel,
   LogOut,
+  Users,
 } from 'lucide-react'
 import { useAppContext } from '../context/AppContext'
 
 const navItems = [
   { to: '/odalar', label: 'Odalar', icon: Building2 },
   { to: '/rezervasyon', label: 'Rezervasyon', icon: CalendarCheck },
+  { to: '/musteriler', label: 'Müşteriler', icon: Users },
   { to: '/kasa', label: 'Kasa', icon: Wallet },
   { to: '/nobet-devir', label: 'Nöbet Devir', icon: RefreshCw },
 ]

@@ -6,6 +6,7 @@ import Odalar from './pages/Odalar'
 import Rezervasyon from './pages/Rezervasyon'
 import Kasa from './pages/Kasa'
 import NobetDevir from './pages/NobetDevir'
+import Musteriler from './pages/Musteriler'
 
 export default function App() {
   return (
@@ -23,6 +24,7 @@ export default function App() {
       >
         <Route path="/odalar" element={<Odalar />} />
         <Route path="/rezervasyon" element={<Rezervasyon />} />
+        <Route path="/musteriler" element={<Musteriler />} />
         <Route path="/kasa" element={<Kasa />} />
         <Route path="/nobet-devir" element={<NobetDevir />} />
         <Route path="*" element={<Navigate to="/odalar" replace />} />

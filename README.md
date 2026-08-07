@@ -1,16 +1,55 @@
-# React + Vite
+# Konukevi Resepsiyon (Otel Vardiya Takip Sistemi)
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Bu proje, konukevleri ve oteller için tasarlanmış, resepsiyon süreçlerini ve vardiya takiplerini kolaylaştırmayı amaçlayan bir masaüstü uygulamasıdır. 
 
-Currently, two official plugins are available:
+Uygulama, modern web teknolojileri ile geliştirilmiş ve Electron kullanılarak masaüstü ortamına taşınmıştır.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Kullanılan Teknolojiler
 
-## React Compiler
+- **Frontend:** React (Vite)
+- **Stil Yönetimi:** Tailwind CSS (v4)
+- **Masaüstü Uygulama Geliştirme:** Electron & Electron Builder
+- **Veritabanı ve Backend Servisi:** Supabase
+- **İkonlar:** Lucide React
+- **Yönlendirme (Routing):** React Router DOM
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Özellikler (Beklenen/Mevcut)
 
-## Expanding the Oxlint configuration
+- 🏨 Rezervasyon Yönetimi
+- 👥 Müşteri Takibi ve Kayıt İşlemleri
+- 📅 Vardiya Yönetimi
+- 💻 Masaüstü ve Web Uyumluluğu (Cross-platform)
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+## Kurulum ve Çalıştırma
+
+Projeyi yerel bilgisayarınızda çalıştırmak için aşağıdaki adımları izleyebilirsiniz.
+
+### Gereksinimler
+- Node.js
+- npm (Node Package Manager)
+
+### Adımlar
+
+1. Depoyu klonlayın:
+   ```bash
+   git clone https://github.com/emrllhclk0/otelvardiyatakip.git
+   ```
+2. Proje dizinine gidin:
+   ```bash
+   cd otelvardiyatakip
+   ```
+3. Bağımlılıkları yükleyin:
+   ```bash
+   npm install
+   ```
+4. Uygulamayı geliştirici modunda (Electron ile birlikte) başlatın:
+   ```bash
+   npm run electron:dev
+   ```
+
+### Projeyi Derleme (Build)
+Uygulamayı bir `.exe` (Windows kurulum) dosyası olarak derlemek için:
+```bash
+npm run electron:build
+```
+Çıktılar `dist_electron` klasöründe bulunabilir.

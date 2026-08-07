@@ -205,12 +205,55 @@ export function AppProvider({ children }) {
 
   /* ── Reservation Actions ── */
   const createReservation = useCallback(async (resData) => {
-    await supabase.from('reservations').insert(resData)
+    // If there is guest info, save/update guest
+    if (resData.tc_no) {
+      await addOrUpdateGuest({
+        tc_no: resData.tc_no,
+        full_name: resData.name,
+        phone: resData.phone
+      })
+    }
+    
+    // Remove tc_no from resData as it's not in the reservations table yet, or keep it if we alter reservations.
+    // For now, reservations table doesn't have tc_no. We just store guest in guests table.
+    const dbResData = { ...resData }
+    delete dbResData.tc_no
+
+    await supabase.from('reservations').insert(dbResData)
   }, [])
 
   const deleteReservation = useCallback(async (id) => {
     await supabase.from('reservations').delete().eq('id', id)
   }, [])
+
+  /* ── Guest Actions (CRM) ── */
+  const searchGuestByTc = useCallback(async (tcNo) => {
+    if (!tcNo || tcNo.length !== 11) return null
+    const { data } = await supabase.from('guests').select('*').eq('tc_no', tcNo).maybeSingle()
+    return data
+  }, [])
+
+  const addOrUpdateGuest = async (guestData) => {
+    const { tc_no, full_name, phone } = guestData
+    // Check if exists
+    const { data } = await supabase.from('guests').select('*').eq('tc_no', tc_no).maybeSingle()
+    
+    if (data) {
+      // Update last_visit and details
+      await supabase.from('guests').update({
+        full_name,
+        phone: phone || data.phone,
+        last_visit: new Date().toISOString()
+      }).eq('tc_no', tc_no)
+    } else {
+      // Insert new
+      await supabase.from('guests').insert({
+        tc_no,
+        full_name,
+        phone
+      })
+    }
+  }
 
   /* ── Cash Actions ── */
   const addTransaction = useCallback(async (txData) => {
@@ -242,7 +285,8 @@ export function AppProvider({ children }) {
     rooms, updateRoom, checkoutRoom, cleanRoom, processCheckIn,
     notes, addNote, resolveNote, unresolveNote, removeNote,
     reservations, createReservation, deleteReservation,
-    transactions, addTransaction
+    transactions, addTransaction,
+    searchGuestByTc, addOrUpdateGuest
   }
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>

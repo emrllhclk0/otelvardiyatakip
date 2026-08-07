@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { useAppContext } from '../context/AppContext'
 import {
   CalendarCheck,
@@ -20,6 +20,9 @@ import {
   X,
   CheckCircle,
   AlertTriangle,
+  IdCard,
+  Ban,
+  ShieldCheck,
 } from 'lucide-react'
 
 /* ═══════════════════ PRICING MATRIX ═══════════════════ */
@@ -275,6 +278,7 @@ function ReservationRow({ r, onCheckin, compact = false }) {
 /* ═════════════════════ MAIN PAGE ═════════════════════ */
 export default function Rezervasyon() {
   /* Form state */
+  const [tcNo, setTcNo] = useState('')
   const [checkin, setCheckin] = useState('')
   const [nights, setNights] = useState(1)
   const [name, setName] = useState('')
@@ -284,7 +288,35 @@ export default function Rezervasyon() {
   const [manualPrice, setManualPrice] = useState('')
 
   /* Reservations from Context */
-  const { reservations, createReservation, deleteReservation, processCheckIn, rooms } = useAppContext()
+  const { reservations, createReservation, deleteReservation, processCheckIn, rooms, searchGuestByTc } = useAppContext()
+
+  /* CRM State */
+  const [guestStatus, setGuestStatus] = useState(null) // 'registered', 'blacklisted', 'loading', null
+  const [blacklistReason, setBlacklistReason] = useState('')
+
+  /* Effect: Auto-search guest when TC is 11 digits */
+  useEffect(() => {
+    if (tcNo.length === 11) {
+      setGuestStatus('loading')
+      searchGuestByTc(tcNo).then(guest => {
+        if (guest) {
+          setName(guest.full_name)
+          if (guest.phone) setPhone(guest.phone)
+          
+          if (guest.is_blacklisted) {
+            setGuestStatus('blacklisted')
+            setBlacklistReason(guest.blacklist_reason || 'Bilinmeyen sebep')
+          } else {
+            setGuestStatus('registered')
+          }
+        } else {
+          setGuestStatus(null)
+        }
+      })
+    } else {
+      setGuestStatus(null)
+    }
+  }, [tcNo, searchGuestByTc])
 
   /* Checkin Modal State */
   const [checkInTarget, setCheckInTarget] = useState(null)
@@ -370,8 +402,9 @@ export default function Rezervasyon() {
 
   /* Handlers */
   const handleSave = async () => {
-    if (!name.trim() || !checkin) return
+    if (!name.trim() || !checkin || guestStatus === 'blacklisted') return
     const newRes = {
+      tc_no: tcNo.trim() || null,
       name: name.trim(),
       phone: phone.trim(),
       checkin,
@@ -382,8 +415,9 @@ export default function Rezervasyon() {
     }
     await createReservation(newRes)
     
-    setCheckin(''); setNights(1); setName(''); setPhone('')
+    setTcNo(''); setCheckin(''); setNights(1); setName(''); setPhone('')
     setStatus('sivil'); setKonaklama('tek'); setManualPrice('')
+    setGuestStatus(null); setBlacklistReason('')
   }
 
   const handleCheckinClick = (id) => {
@@ -427,6 +461,30 @@ export default function Rezervasyon() {
                 <FormInput id="checkin-date" icon={Calendar} iconColor="text-teal-400" label="Giriş Tarihi" type="date" value={checkin} onChange={(e) => setCheckin(e.target.value)} />
                 <FormInput id="nights-count" icon={Moon} iconColor="text-accent-400" label="Kalınacak Gece" type="number" min={1} value={nights} onChange={(e) => setNights(Math.max(1, parseInt(e.target.value) || 1))} />
               </div>
+              
+              <div className="space-y-3">
+                <FormInput id="guest-tc" icon={IdCard} iconColor="text-violet-400" label="TC Kimlik No (11 Hane)" type="text" placeholder="Arama için 11 hane girin..." value={tcNo} onChange={(e) => setTcNo(e.target.value.replace(/[^0-9]/g, '').slice(0, 11))} />
+                
+                {guestStatus === 'loading' && <p className="text-xs text-text-muted animate-pulse">Sistemde aranıyor...</p>}
+                
+                {guestStatus === 'registered' && (
+                  <div className="flex items-center gap-2 p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 text-xs font-semibold animate-fade-in">
+                    <ShieldCheck className="w-4 h-4" />
+                    Kayıtlı Misafir. Bilgiler otomatik dolduruldu.
+                  </div>
+                )}
+
+                {guestStatus === 'blacklisted' && (
+                  <div className="flex items-start gap-2 p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs font-semibold animate-fade-in">
+                    <Ban className="w-4 h-4 shrink-0 mt-0.5" />
+                    <div>
+                      <p className="mb-1 uppercase tracking-wide">Kara Liste Uyarısı!</p>
+                      <p className="font-normal opacity-90 text-[11px]">{blacklistReason}</p>
+                    </div>
+                  </div>
+                )}
+              </div>
+
               <FormInput id="guest-fullname" icon={User} iconColor="text-accent-400" label="Ad Soyad" placeholder="Misafir adı ve soyadı..." value={name} onChange={(e) => setName(e.target.value)} />
               <FormInput id="guest-phone" icon={Phone} iconColor="text-teal-400" label="Cep Numarası" placeholder="0 (5XX) XXX XX XX" value={phone} onChange={(e) => setPhone(e.target.value)} />
               <div className="grid grid-cols-2 gap-4">
@@ -484,7 +542,7 @@ export default function Rezervasyon() {
             </div>
 
             <div className="px-6 pb-5">
-              <button id="save-reservation-btn" onClick={handleSave} disabled={!name.trim() || !checkin}
+              <button id="save-reservation-btn" onClick={handleSave} disabled={!name.trim() || !checkin || guestStatus === 'blacklisted'}
                 className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold text-white bg-accent-500 hover:bg-accent-600 shadow-lg shadow-accent-glow/20 hover:shadow-accent-glow/40 transition-all duration-200 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-accent-500"
               >
                 <Save className="w-4 h-4" />
